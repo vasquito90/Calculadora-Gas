@@ -1,8 +1,8 @@
 // Loja Indústria — Service Worker
-// Estratégia: cache-first com network update em background.
-// Permite à app correr 100% offline depois da primeira visita.
+// Estratégia: rede primeiro (versão mais recente sempre que há rede);
+// sem rede, usa a cópia guardada — a app continua a funcionar offline.
 
-const CACHE_NAME = 'loja-industria-debito-gas-v2026.10.07';
+const CACHE_NAME = 'loja-industria-debito-gas-v2026.12.15';
 const ASSETS = [
   './',
   './index.html',
@@ -40,25 +40,17 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Fetch: cache-first, fallback para network, e atualiza cache em background.
+// Fetch: rede primeiro, cache como reserva quando não há rede.
 self.addEventListener('fetch', event => {
-  // Só GET requests
   if (event.request.method !== 'GET') return;
-
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      const fetchPromise = fetch(event.request).then(response => {
-        // Atualiza cache em background com a versão fresca
-        if (response && response.status === 200) {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, responseClone);
-          });
-        }
-        return response;
-      }).catch(() => cached); // Sem rede? Devolve cache.
-
-      return cached || fetchPromise;
-    })
+    fetch(event.request, { cache: 'no-store' }).then(response => {
+      if (response && response.status === 200) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(event.request, { ignoreSearch: true })
+      .then(cached => cached || caches.match('./index.html')))
   );
 });

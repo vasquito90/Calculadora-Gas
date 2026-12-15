@@ -1144,6 +1144,11 @@
   table.ref thead th small { font-size:11px; opacity:.75; letter-spacing:.5px; text-transform:none; }
   table.ref thead th sub { text-transform:none; }
   .card.collapsible.open .collapsible-body { max-height: 6000px; }
+  .table-note { line-height: 1.5; }
+  .ref-sheet table.ref.num tbody td { white-space: nowrap; }
+  table.ref.txt tbody td { font-family:'Inter',sans-serif; vertical-align:top; line-height:1.45; }
+  table.ref.txt tbody td:last-child { color:var(--text); font-weight:400; }
+  table.ref.txt tbody td.gen { font-family:'JetBrains Mono',monospace; white-space:nowrap; }
 
   /* FORMULAS */
   .formula {
@@ -1326,7 +1331,115 @@
       <div class="ref-tabs" role="tablist">
         <button type="button" class="ref-tab active" data-sheet="sheet-eta" onclick="refSheet(this)">Potência / Rendimento</button>
         <button type="button" class="ref-tab" data-sheet="sheet-vapor" onclick="refSheet(this)">Caldeiras a Vapor</button>
+        <button type="button" class="ref-tab" data-sheet="sheet-cabos" onclick="refSheet(this)">Cabos</button>
+        <button type="button" class="ref-tab" data-sheet="sheet-disj" onclick="refSheet(this)">Disjuntores</button>
+        <button type="button" class="ref-tab" data-sheet="sheet-curvas" onclick="refSheet(this)">Curvas</button>
+        <button type="button" class="ref-tab" data-sheet="sheet-dif" onclick="refSheet(this)">Diferenciais</button>
       </div>
+
+      <!-- CABOS -->
+      <div class="ref-sheet" id="sheet-cabos">
+        <div style="padding-top:6px;">
+          <div class="ref-subtitle">Monofásico 230 V <span>(2 condutores carregados)</span></div>
+          <div class="ref-table-wrap">
+            <table class="ref num">
+              <thead><tr><th>Secção</th><th>Corrente máx. I<sub>z</sub></th><th>Disjuntor máx.</th><th>Potência máx.</th></tr></thead>
+              <tbody id="cab_mono_body"></tbody>
+            </table>
+          </div>
+          <div class="ref-subtitle" style="margin-top:22px;">Trifásico 400 V <span>(3 condutores carregados)</span></div>
+          <div class="ref-table-wrap">
+            <table class="ref num">
+              <thead><tr><th>Secção</th><th>Corrente máx. I<sub>z</sub></th><th>Disjuntor máx.</th><th>Potência máx.</th></tr></thead>
+              <tbody id="cab_tri_body"></tbody>
+            </table>
+          </div>
+          <div class="table-note">
+            Cobre, isolamento em PVC (70 °C), condutores em tubo (método de referência B), 30 °C de temperatura ambiente, um só circuito no tubo.<br>
+            Disjuntor máx. = maior calibre normalizado que não ultrapassa I<sub>z</sub>. Potência = U · I (monofásico) ou √3 · U · I (trifásico), com cos φ = 1.<br>
+            Em percursos longos, verificar também a queda de tensão. Com vários circuitos juntos ou temperatura mais alta, a corrente admissível baixa.<br>
+            Prática habitual: 1,5 mm² com 10 A (iluminação), 2,5 mm² com 16 A (tomadas), 4 mm² com 20 ou 25 A, 6 mm² com 32 A.<br>
+            Fonte: IEC 60364-5-52, quadro B.52.4 (corresponde aos quadros 52-C1 e 52-C3 das RTIEBT).
+          </div>
+        </div>
+      </div>
+
+      <!-- DISJUNTORES -->
+      <div class="ref-sheet" id="sheet-disj">
+        <div style="padding-top:6px;">
+          <div class="ref-subtitle">Disjuntores <span>(calibre, potência e cabo mínimo)</span></div>
+          <div class="ref-table-wrap">
+            <table class="ref num">
+              <thead><tr><th>Calibre I<sub>n</sub></th><th>Mono 230 V</th><th>Tri 400 V</th><th>Cabo mín. mono</th><th>Cabo mín. tri</th></tr></thead>
+              <tbody id="disj_body"></tbody>
+            </table>
+          </div>
+          <div class="table-note">
+            Potência máxima que cada calibre deixa passar, com cos φ = 1: U · I (monofásico) e √3 · U · I (trifásico).<br>
+            Cabo mínimo = menor secção de cobre (PVC, em tubo, método B) cuja corrente admissível cobre o calibre. Ver condições no separador Cabos.<br>
+            Motores: a corrente a considerar é a da chapa de características, não a calculada com cos φ = 1.
+          </div>
+        </div>
+      </div>
+
+      <!-- CURVAS -->
+      <div class="ref-sheet" id="sheet-curvas">
+        <div style="padding-top:6px;">
+          <div class="ref-subtitle">Curvas de disparo dos disjuntores</div>
+          <div class="ref-table-wrap">
+            <table class="ref txt">
+              <thead><tr><th>Curva</th><th>Disparo magnético</th><th>Utilização</th></tr></thead>
+              <tbody>
+                <tr><td class="gen">B</td><td>3 a 5 × I<sub>n</sub></td><td>Cargas resistivas (resistências, iluminação), circuitos longos, sem picos de arranque.</td></tr>
+                <tr><td class="gen">C</td><td>5 a 10 × I<sub>n</sub></td><td>Uso geral: tomadas, pequenos motores, bombas circuladoras, quadros de caldeira.</td></tr>
+                <tr><td class="gen">D</td><td>10 a 20 × I<sub>n</sub></td><td>Picos de arranque fortes: motores de ventilador, transformadores, compressores.</td></tr>
+                <tr><td class="gen">K</td><td>8 a 14 × I<sub>n</sub></td><td>Motores e transformadores (gama industrial).</td></tr>
+                <tr><td class="gen">Z</td><td>2 a 3 × I<sub>n</sub></td><td>Eletrónica sensível e circuitos de comando.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-note">
+            O disparo magnético é o instantâneo (curto-circuito). O disparo térmico (sobrecarga) é igual nas curvas B, C e D: não dispara a 1,13 × I<sub>n</sub> e dispara em menos de 1 h a 1,45 × I<sub>n</sub> (calibres até 63 A).<br>
+            Fonte: EN 60898-1 (curvas B, C e D) e EN 60947-2 (curvas K e Z).
+          </div>
+        </div>
+      </div>
+
+      <!-- DIFERENCIAIS -->
+      <div class="ref-sheet" id="sheet-dif">
+        <div style="padding-top:6px;">
+          <div class="ref-subtitle">Sensibilidade</div>
+          <div class="ref-table-wrap">
+            <table class="ref txt">
+              <thead><tr><th>I<sub>Δn</sub></th><th>Utilização</th></tr></thead>
+              <tbody>
+                <tr><td class="gen">10 mA</td><td>Proteção de pessoas em locais de risco acrescido.</td></tr>
+                <tr><td class="gen">30 mA</td><td>Proteção de pessoas (alta sensibilidade): tomadas, casas de banho, circuitos de uso geral.</td></tr>
+                <tr><td class="gen">100 mA</td><td>Proteção contra contactos indiretos, a montante de diferenciais de 30 mA.</td></tr>
+                <tr><td class="gen">300 mA</td><td>Proteção contra contactos indiretos e risco de incêndio; corte geral e quadros industriais.</td></tr>
+                <tr><td class="gen">500 mA</td><td>Proteção contra contactos indiretos em instalações industriais.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="ref-subtitle" style="margin-top:22px;">Tipo</div>
+          <div class="ref-table-wrap">
+            <table class="ref txt">
+              <thead><tr><th>Tipo</th><th>Deteta</th><th>Utilização</th></tr></thead>
+              <tbody>
+                <tr><td class="gen">AC</td><td>Corrente de defeito alternada sinusoidal.</td><td>Cargas simples: resistências, iluminação, motores diretos.</td></tr>
+                <tr><td class="gen">A</td><td>Alternada e contínua pulsante.</td><td>Equipamentos com eletrónica: placas de caldeira, bombas eletrónicas.</td></tr>
+                <tr><td class="gen">F</td><td>Como o A, mais frequências mistas.</td><td>Variadores de frequência monofásicos.</td></tr>
+                <tr><td class="gen">B</td><td>Alternada, contínua pulsante e contínua lisa.</td><td>Variadores de frequência trifásicos.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-note">
+            Com variador de frequência, confirmar no manual do variador o tipo e a sensibilidade do diferencial.<br>
+            Fonte: EN 61008-1 e EN 61009-1 (tipos AC e A), EN 62423 (tipos F e B).
+          </div>
+        </div>
+      </div>
+
       <div class="ref-sheet active" id="sheet-eta">
       <div style="padding-top:6px;">
         <div class="ref-table-wrap">
@@ -1610,7 +1723,7 @@
       <a href="mailto:vasco.silva@lojaindustria.com">vasco.silva@lojaindustria.com</a>
       <a href="tel:+351935910086">+351 935 910 086</a>
     </div>
-    <div style="margin-top:10px; font-size:10px; color:var(--muted); opacity:0.6;">v2026.10.07</div>
+    <div style="margin-top:10px; font-size:10px; color:var(--muted); opacity:0.6;">v2026.12.15</div>
   </footer>
 
 </div>
@@ -1656,6 +1769,37 @@
     }).join('');
   }
   buildRefTable();
+
+  // Tabelas de eletricidade (cabos e disjuntores)
+  // Correntes admissíveis: IEC 60364-5-52, quadro B.52.4, cobre/PVC, método de referência B1, 30 °C
+  // (RTIEBT, quadros 52-C1 e 52-C3). Colunas: secção mm², Iz com 2 condutores carregados, Iz com 3.
+  const CABOS = [
+    [1.5, 17.5, 15.5], [2.5, 24, 21], [4, 32, 28], [6, 41, 36], [10, 57, 50], [16, 76, 68],
+    [25, 101, 89], [35, 125, 110], [50, 151, 134], [70, 192, 171], [95, 232, 207], [120, 269, 239]
+  ];
+  const CALIBRES = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250];
+  const U_MONO = 230, U_TRI = 400;
+
+  function ptNum(n, d = 0) {
+    return n.toLocaleString('pt-PT', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false });
+  }
+  function fmtW(w) {
+    return w < 10000 ? ptNum(w) + ' W' : ptNum(w / 1000, 1) + ' kW';
+  }
+  function buildElecTables() {
+    const maxCal = iz => CALIBRES.filter(c => c <= iz).pop();
+    const secMin = (In, col) => { const c = CABOS.find(r => r[col] >= In); return c ? ptNum(c[0], c[0] % 1 ? 1 : 0) + ' mm²' : '—'; };
+    const linhaCabo = (s, iz, fator) => {
+      const In = maxCal(iz);
+      return `<tr><td class="gen">${ptNum(s, s % 1 ? 1 : 0)} mm²</td><td>${ptNum(iz, iz % 1 ? 1 : 0)} A</td><td>${In} A</td><td>${fmtW(In * fator)}</td></tr>`;
+    };
+    $('cab_mono_body').innerHTML = CABOS.map(r => linhaCabo(r[0], r[1], U_MONO)).join('');
+    $('cab_tri_body').innerHTML = CABOS.map(r => linhaCabo(r[0], r[2], Math.sqrt(3) * U_TRI)).join('');
+    $('disj_body').innerHTML = CALIBRES.filter(c => c <= 125).map(c =>
+      `<tr><td class="gen">${c} A</td><td>${fmtW(c * U_MONO)}</td><td>${fmtW(c * Math.sqrt(3) * U_TRI)}</td><td>${secMin(c, 1)}</td><td>${secMin(c, 2)}</td></tr>`
+    ).join('');
+  }
+  buildElecTables();
 
   // Sync gas type dropdown with Hi field
   $('gasType').addEventListener('change', e => {
